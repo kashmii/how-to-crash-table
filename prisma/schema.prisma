@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PlayerType {
+  id              Int      @id
+  name            String
+  description     String
+  exploitStrategy String   @map("exploit_strategy")
+  players         Player[]
+}
+
+model Player {
+  id           String     @id @default(cuid())
+  nickname     String     @unique
+  playerTypeId Int        @map("player_type_id")
+  memo         String     @default("")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  playerType   PlayerType @relation(fields: [playerTypeId], references: [id])
+
+  @@index([nickname])
+}
+
+model Session {
+  id              String    @id @default(cuid())
+  startedAt       DateTime  @default(now()) @map("started_at")
+  endedAt         DateTime? @map("ended_at")
+  seatAssignments Json      @default("{}") @map("seat_assignments")
+}
