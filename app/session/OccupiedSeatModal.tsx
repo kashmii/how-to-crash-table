@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Player, PlayerType } from "@/app/lib/types";
 import { colorFor } from "@/app/lib/typeStyle";
 import Modal from "@/app/components/Modal";
+import PlayerPlaceSection from "@/app/components/PlayerPlaceSection";
 
 type Props = {
   player: Player;
@@ -13,7 +14,7 @@ type Props = {
   onRemove: () => void;
 };
 
-type View = "menu" | "type" | "exploit" | "memo";
+type View = "menu" | "type" | "exploit" | "memo" | "places";
 
 export default function OccupiedSeatModal({
   player,
@@ -54,6 +55,9 @@ export default function OccupiedSeatModal({
           <MenuButton onClick={() => setView("type")}>タイプを変更</MenuButton>
           <MenuButton onClick={() => setView("memo")}>
             メモ {player.memo ? "（あり）" : ""}
+          </MenuButton>
+          <MenuButton onClick={() => setView("places")}>
+            同席した場所 {player.places.length ? `（${player.places.length}）` : ""}
           </MenuButton>
           <MenuButton onClick={onRemove} danger>
             座席から外す
@@ -125,6 +129,13 @@ export default function OccupiedSeatModal({
           >
             {saving ? "保存中…" : "メモを保存"}
           </button>
+          <BackButton onClick={() => setView("menu")} />
+        </div>
+      )}
+
+      {view === "places" && (
+        <div>
+          <PlayerPlaceSection player={player} onUpdate={onUpdate} />
           <BackButton onClick={() => setView("menu")} />
         </div>
       )}

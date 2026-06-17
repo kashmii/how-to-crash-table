@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Player, PlayerType } from "@/app/lib/types";
+import type { Place, Player, PlayerType } from "@/app/lib/types";
 import { colorFor } from "@/app/lib/typeStyle";
 import Modal from "@/app/components/Modal";
+import PlaceChips, { PlaceItem } from "@/app/components/PlaceChips";
 
 type Props = {
   types: PlayerType[];
@@ -24,8 +25,18 @@ export default function EmptySeatModal({
   const [nickname, setNickname] = useState("");
   const [typeId, setTypeId] = useState<number | null>(null);
   const [memo, setMemo] = useState("");
+  const [placeItems, setPlaceItems] = useState<PlaceItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+
+  // 場所サジェスト（既存の場所名）
+  const [allPlaces, setAllPlaces] = useState<Place[]>([]);
+  useEffect(() => {
+    fetch("/api/places")
+      .then((r) => r.json())
+      .then(setAllPlaces)
+      .catch(() => {});
+  }, []);
 
   // --- 呼び出し ---
   const [query, setQuery] = useState("");
@@ -53,7 +64,12 @@ export default function EmptySeatModal({
       const res = await fetch("/api/players", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname, playerTypeId: typeId, memo }),
+        body: JSON.stringify({
+          nickname,
+          playerTypeId: typeId,
+          memo,
+          placeNames: placeItems.map((p) => p.name),
+        }),
       });
       setSaving(false);
       if (!res.ok) {
@@ -128,6 +144,17 @@ export default function EmptySeatModal({
             rows={2}
             className="w-full rounded-lg border border-emerald-400/30 bg-emerald-950/40 px-3 py-2 text-sm outline-none focus:border-emerald-400"
           />
+          <div>
+            <p className="mb-2 text-xs text-emerald-200/60">同席した場所（任意・複数可）</p>
+            <PlaceChips
+              value={placeItems}
+              suggestions={allPlaces.map((p) => p.name)}
+              onAdd={(name) => setPlaceItems((prev) => [...prev, { name }])}
+              onRemove={(item) =>
+                setPlaceItems((prev) => prev.filter((p) => p.name !== item.name))
+              }
+            />
+          </div>
           {error && <p className="text-sm text-rose-400">{error}</p>}
           <button
             onClick={register}

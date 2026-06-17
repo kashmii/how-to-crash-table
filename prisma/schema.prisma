@@ -16,15 +16,33 @@ model PlayerType {
 }
 
 model Player {
-  id           String     @id @default(cuid())
-  nickname     String     @unique
-  playerTypeId Int        @map("player_type_id")
-  memo         String     @default("")
-  createdAt    DateTime   @default(now()) @map("created_at")
-  updatedAt    DateTime   @updatedAt @map("updated_at")
-  playerType   PlayerType @relation(fields: [playerTypeId], references: [id])
+  id           String        @id @default(cuid())
+  nickname     String        @unique
+  playerTypeId Int           @map("player_type_id")
+  memo         String        @default("")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  playerType   PlayerType    @relation(fields: [playerTypeId], references: [id])
+  places       PlayerPlace[]
 
   @@index([nickname])
+}
+
+model Place {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  createdAt DateTime      @default(now()) @map("created_at")
+  players   PlayerPlace[]
+}
+
+model PlayerPlace {
+  playerId String @map("player_id")
+  placeId  String @map("place_id")
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  place    Place  @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, placeId])
+  @@index([placeId])
 }
 
 model Session {

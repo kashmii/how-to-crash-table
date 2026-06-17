@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Player, PlayerType } from "@/app/lib/types";
 import { colorFor } from "@/app/lib/typeStyle";
 import Modal from "@/app/components/Modal";
+import PlayerPlaceSection from "@/app/components/PlayerPlaceSection";
 
 type Props = {
   player: Player;
@@ -108,6 +109,8 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
             </p>
           )}
         </div>
+
+        <PlayerPlaceSection player={player} onUpdate={onUpdate} />
 
         <p className="text-center text-[11px] text-emerald-200/30">
           最終更新: {new Date(player.updatedAt).toLocaleString("ja-JP")}
