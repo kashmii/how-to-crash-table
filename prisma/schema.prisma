@@ -16,12 +16,13 @@ model PlayerType {
 }
 
 model Player {
-  id           String        @id @default(cuid())
-  nickname     String        @unique
-  playerTypeId Int           @map("player_type_id")
-  memo         String        @default("")
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  id              String        @id @default(cuid())
+  nickname        String        @unique
+  playerTypeId    Int           @map("player_type_id")
+  memo            String        @default("")
+  exploitStrategy String        @default("") @map("exploit_strategy")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
   playerType   PlayerType    @relation(fields: [playerTypeId], references: [id])
   places       PlayerPlace[]
 

@@ -15,6 +15,7 @@ export type Player = {
   nickname: string;
   playerTypeId: number;
   memo: string;
+  exploitStrategy: string;
   createdAt: string;
   updatedAt: string;
   playerType: PlayerType;

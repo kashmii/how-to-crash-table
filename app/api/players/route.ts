@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
 import { playerInclude, formatPlayer } from "@/app/lib/playerInclude";
+import { generateExploitStrategy } from "@/app/lib/generateStrategy";
 
 // GET /api/players?q=nickname&placeId=xxx  — list players (filter by nickname and/or place)
 export async function GET(req: NextRequest) {
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     )
   );
 
-  const player = await prisma.player.create({
+  let player = await prisma.player.create({
     data: {
       nickname,
       playerTypeId,
@@ -60,5 +61,28 @@ export async function POST(req: NextRequest) {
     },
     include: playerInclude,
   });
+
+  // 登録時にメモがあれば、その場で個別戦略を生成して保存
+  // （メモが無ければ空のまま → 詳細画面ではタイプ既定戦略にフォールバック）
+  if (memo) {
+    try {
+      const exploitStrategy = await generateExploitStrategy({
+        nickname: player.nickname,
+        memo: player.memo,
+        playerType: player.playerType,
+      });
+      if (exploitStrategy) {
+        player = await prisma.player.update({
+          where: { id: player.id },
+          data: { exploitStrategy },
+          include: playerInclude,
+        });
+      }
+    } catch (err) {
+      // 生成に失敗しても登録は成立させる（戦略欄はフォールバック表示）
+      console.error("戦略生成に失敗しました:", err);
+    }
+  }
+
   return NextResponse.json(formatPlayer(player), { status: 201 });
 }

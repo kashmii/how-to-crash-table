@@ -5,6 +5,7 @@ import type { Player, PlayerType } from "@/app/lib/types";
 import { colorFor } from "@/app/lib/typeStyle";
 import Modal from "@/app/components/Modal";
 import PlayerPlaceSection from "@/app/components/PlayerPlaceSection";
+import StrategyView from "@/app/components/StrategyView";
 
 type Props = {
   player: Player;
@@ -64,9 +65,29 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
         </div>
 
         <div>
-          <p className="mb-1 text-xs text-emerald-200/60">エクスプロイト戦略</p>
-          <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/50 p-3 text-sm leading-relaxed">
-            {player.playerType.exploitStrategy}
+          <div className="mb-1 flex items-center justify-between">
+            <p className="text-xs text-emerald-200/60">エクスプロイト戦略</p>
+            {player.exploitStrategy ? (
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-300/80">
+                AI生成
+              </span>
+            ) : (
+              <span className="rounded-full bg-emerald-950/60 px-2 py-0.5 text-[10px] text-emerald-200/40">
+                タイプ既定
+              </span>
+            )}
+          </div>
+          <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/50 p-3 text-sm">
+            {saving ? (
+              <span className="flex items-center gap-2 text-emerald-200/60">
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-emerald-400/30 border-t-emerald-400" />
+                AI が戦略を生成中…
+              </span>
+            ) : (
+              <StrategyView
+                text={player.exploitStrategy || player.playerType.exploitStrategy}
+              />
+            )}
           </div>
         </div>
 

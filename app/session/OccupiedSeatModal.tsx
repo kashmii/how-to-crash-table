@@ -5,6 +5,7 @@ import type { Player, PlayerType } from "@/app/lib/types";
 import { colorFor } from "@/app/lib/typeStyle";
 import Modal from "@/app/components/Modal";
 import PlayerPlaceSection from "@/app/components/PlayerPlaceSection";
+import StrategyView from "@/app/components/StrategyView";
 
 type Props = {
   player: Player;
@@ -67,8 +68,10 @@ export default function OccupiedSeatModal({
 
       {view === "exploit" && (
         <div>
-          <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/50 p-4 text-sm leading-relaxed text-emerald-50">
-            {player.playerType.exploitStrategy}
+          <div className="rounded-xl border border-emerald-400/20 bg-emerald-950/50 p-4 text-sm text-emerald-50">
+            <StrategyView
+              text={player.exploitStrategy || player.playerType.exploitStrategy}
+            />
           </div>
           {player.memo && (
             <div className="mt-3 rounded-xl border border-amber-400/20 bg-amber-950/20 p-3 text-xs text-amber-100/80">

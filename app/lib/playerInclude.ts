@@ -15,6 +15,7 @@ export function formatPlayer(p: PlayerWithRelations) {
     nickname: p.nickname,
     playerTypeId: p.playerTypeId,
     memo: p.memo,
+    exploitStrategy: p.exploitStrategy,
     createdAt: p.createdAt,
     updatedAt: p.updatedAt,
     playerType: p.playerType,
