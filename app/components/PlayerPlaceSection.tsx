@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import type { Place, Player } from "@/app/lib/types";
-import PlaceChips, { PlaceItem } from "./PlaceChips";
+import { useEffect, useState } from 'react';
+import type { Place, Player } from '@/app/lib/types';
+import PlaceChips, { PlaceItem } from './PlaceChips';
 
 type Props = {
   player: Player;
@@ -16,7 +16,7 @@ export default function PlayerPlaceSection({ player, onUpdate }: Props) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/api/places")
+    fetch('/api/places')
       .then((r) => r.json())
       .then(setAllPlaces)
       .catch(() => {});
@@ -26,15 +26,15 @@ export default function PlayerPlaceSection({ player, onUpdate }: Props) {
     setBusy(true);
     try {
       const res = await fetch(`/api/players/${player.id}/places`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name }),
       });
       if (res.ok) {
         onUpdate(await res.json());
         // 新しい場所をサジェストにも反映
         if (!allPlaces.some((p) => p.name === name)) {
-          fetch("/api/places")
+          fetch('/api/places')
             .then((r) => r.json())
             .then(setAllPlaces)
             .catch(() => {});
@@ -49,10 +49,9 @@ export default function PlayerPlaceSection({ player, onUpdate }: Props) {
     if (!item.id) return;
     setBusy(true);
     try {
-      const res = await fetch(
-        `/api/players/${player.id}/places/${item.id}`,
-        { method: "DELETE" }
-      );
+      const res = await fetch(`/api/players/${player.id}/places/${item.id}`, {
+        method: 'DELETE',
+      });
       if (res.ok) onUpdate(await res.json());
     } finally {
       setBusy(false);

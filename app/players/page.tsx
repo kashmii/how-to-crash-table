@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import type { Place, Player } from "@/app/lib/types";
-import { colorFor } from "@/app/lib/typeStyle";
-import PlayerDetailModal from "./PlayerDetailModal";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { Place, Player } from '@/app/lib/types';
+import { colorFor } from '@/app/lib/typeStyle';
+import PlayerDetailModal from './PlayerDetailModal';
 
 export default function PlayersPage() {
   const [players, setPlayers] = useState<Player[]>([]);
-  const [query, setQuery] = useState("");
-  const [placeId, setPlaceId] = useState("");
+  const [query, setQuery] = useState('');
+  const [placeId, setPlaceId] = useState('');
   const [places, setPlaces] = useState<Place[]>([]);
   const [selected, setSelected] = useState<Player | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch("/api/places")
+    fetch('/api/places')
       .then((r) => r.json())
       .then(setPlaces)
       .catch(() => {});
@@ -25,12 +25,12 @@ export default function PlayersPage() {
   useEffect(() => {
     const id = setTimeout(() => {
       setLoading(true);
-      setError("");
+      setError('');
       const ctrl = new AbortController();
       const to = setTimeout(() => ctrl.abort(), 8000);
       const qs = new URLSearchParams();
-      if (query) qs.set("q", query);
-      if (placeId) qs.set("placeId", placeId);
+      if (query) qs.set('q', query);
+      if (placeId) qs.set('placeId', placeId);
       fetch(`/api/players?${qs.toString()}`, {
         signal: ctrl.signal,
       })
@@ -41,9 +41,9 @@ export default function PlayersPage() {
         .then((all: Player[]) => setPlayers(all))
         .catch((e: unknown) => {
           setError(
-            e instanceof Error && e.name === "AbortError"
-              ? "タイムアウト: サーバーから応答がありません"
-              : "通信エラー: " + (e instanceof Error ? e.message : String(e))
+            e instanceof Error && e.name === 'AbortError'
+              ? 'タイムアウト: サーバーから応答がありません'
+              : '通信エラー: ' + (e instanceof Error ? e.message : String(e)),
           );
         })
         .finally(() => {
@@ -108,10 +108,12 @@ export default function PlayersPage() {
           {error}
         </p>
       ) : loading && players.length === 0 ? (
-        <p className="py-10 text-center text-sm text-emerald-200/40">読み込み中…</p>
+        <p className="py-10 text-center text-sm text-emerald-200/40">
+          読み込み中…
+        </p>
       ) : players.length === 0 ? (
         <p className="py-10 text-center text-sm text-emerald-200/40">
-          {query ? "該当するプレイヤーがいません" : "まだプレイヤーがいません"}
+          {query ? '該当するプレイヤーがいません' : 'まだプレイヤーがいません'}
         </p>
       ) : (
         <ul className="space-y-2">
@@ -143,7 +145,9 @@ export default function PlayersPage() {
                       </div>
                     )}
                   </div>
-                  <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${c.bg} ${c.text}`}>
+                  <span
+                    className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-bold ${c.bg} ${c.text}`}
+                  >
                     {p.playerType.name}
                   </span>
                 </button>

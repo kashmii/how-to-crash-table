@@ -9,7 +9,7 @@ export default function StrategyView({ text }: { text: string }) {
         .replace(/^\s*#+\s*/, '') // 見出し記号
         .replace(/^\s*[-*・]+\s*/, '') // 箇条書き記号
         .replace(/\*\*/g, '') // 太字
-        .trim()
+        .trim(),
     )
     .filter(Boolean);
 

@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
-import { prisma } from "@/app/lib/prisma";
+import { NextResponse } from 'next/server';
+import { prisma } from '@/app/lib/prisma';
 
 // 表示順（系統の似たものを近くに、不明・未分類を末尾に）
 // 1:ルースパッシブ 2:コーリングステーション 3:タイトパッシブ

@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
 
 export type PlaceItem = { id?: string; name: string };
 
@@ -24,9 +24,9 @@ export default function PlaceChips({
   disabled,
   addCollapsed,
 }: Props) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('');
   const [picking, setPicking] = useState(false);
-  const [pickQuery, setPickQuery] = useState("");
+  const [pickQuery, setPickQuery] = useState('');
   // 追加フォームを開いているか（折りたたみ指定がなければ常時開）
   const [addOpen, setAddOpen] = useState(!addCollapsed);
 
@@ -34,14 +34,14 @@ export default function PlaceChips({
   const selectedNames = new Set(value.map((v) => v.name));
   const unselected = suggestions.filter((s) => !selectedNames.has(s));
   const filtered = unselected.filter((s) =>
-    s.toLowerCase().includes(pickQuery.trim().toLowerCase())
+    s.toLowerCase().includes(pickQuery.trim().toLowerCase()),
   );
 
   function submit() {
     const name = input.trim();
     if (!name) return;
     if (!value.some((v) => v.name === name)) onAdd(name);
-    setInput("");
+    setInput('');
   }
 
   return (
@@ -88,7 +88,7 @@ export default function PlaceChips({
               onChange={(e) => setInput(e.target.value)}
               placeholder="新しい場所を入力"
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === 'Enter') {
                   e.preventDefault();
                   submit();
                 }
@@ -106,11 +106,11 @@ export default function PlaceChips({
           <button
             onClick={() => {
               setPicking((v) => !v);
-              setPickQuery("");
+              setPickQuery('');
             }}
             className="mt-2 text-xs text-teal-300/80 active:opacity-60"
           >
-            {picking ? "▲ 閉じる" : "▼ 既存の場所から選択"}
+            {picking ? '▲ 閉じる' : '▼ 既存の場所から選択'}
           </button>
 
           {/* 既存の場所ピッカー（検索＋スクロール） */}

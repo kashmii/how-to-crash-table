@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import type { Place } from "@/app/lib/types";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { Place } from '@/app/lib/types';
 
 export default function PlacesPage() {
   const [places, setPlaces] = useState<Place[]>([]);
-  const [newName, setNewName] = useState("");
+  const [newName, setNewName] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   function load() {
-    fetch("/api/places")
+    fetch('/api/places')
       .then((r) => r.json())
       .then(setPlaces)
       .catch(() => {});
@@ -22,19 +22,19 @@ export default function PlacesPage() {
     const name = newName.trim();
     if (!name) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const res = await fetch("/api/places", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/places', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        setError(j.error ?? "作成に失敗しました");
+        setError(j.error ?? '作成に失敗しました');
         return;
       }
-      setNewName("");
+      setNewName('');
       load();
     } finally {
       setBusy(false);
@@ -44,22 +44,22 @@ export default function PlacesPage() {
   async function rename(place: Place) {
     const name = prompt(
       `「${place.name}」の新しい名前\n※この場所に紐づく全プレイヤーに反映されます`,
-      place.name
+      place.name,
     );
     if (name === null) return;
     const trimmed = name.trim();
     if (!trimmed || trimmed === place.name) return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
       const res = await fetch(`/api/places/${place.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: trimmed }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        setError(j.error ?? "改名に失敗しました");
+        setError(j.error ?? '改名に失敗しました');
         return;
       }
       load();
@@ -71,14 +71,14 @@ export default function PlacesPage() {
   async function remove(place: Place) {
     if (
       !confirm(
-        `「${place.name}」を削除しますか？\n※この場所の紐付け（全プレイヤー分）も解除されます`
+        `「${place.name}」を削除しますか？\n※この場所の紐付け（全プレイヤー分）も解除されます`,
       )
     )
       return;
     setBusy(true);
-    setError("");
+    setError('');
     try {
-      const res = await fetch(`/api/places/${place.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/places/${place.id}`, { method: 'DELETE' });
       if (res.ok) load();
     } finally {
       setBusy(false);
@@ -101,7 +101,7 @@ export default function PlacesPage() {
           onChange={(e) => setNewName(e.target.value)}
           placeholder="新しい場所を追加"
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === 'Enter') {
               e.preventDefault();
               create();
             }

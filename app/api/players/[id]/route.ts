@@ -1,13 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
-import { prisma } from "@/app/lib/prisma";
-import { playerInclude, formatPlayer } from "@/app/lib/playerInclude";
-import { generateExploitStrategy } from "@/app/lib/generateStrategy";
+import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/app/lib/prisma';
+import { playerInclude, formatPlayer } from '@/app/lib/playerInclude';
+import { generateExploitStrategy } from '@/app/lib/generateStrategy';
 
 // GET /api/players/[id]
 export async function GET(
   _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   const player = await prisma.player.findUnique({
@@ -15,7 +15,7 @@ export async function GET(
     include: playerInclude,
   });
   if (!player) {
-    return NextResponse.json({ error: "見つかりません" }, { status: 404 });
+    return NextResponse.json({ error: '見つかりません' }, { status: 404 });
   }
   return NextResponse.json(formatPlayer(player));
 }
@@ -23,7 +23,7 @@ export async function GET(
 // PATCH /api/players/[id]  — update type and/or memo
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   const body = await req.json();
@@ -59,7 +59,7 @@ export async function PATCH(
       }
     } catch (err) {
       // 生成に失敗してもメモ・タイプの保存は成立させる（戦略欄はフォールバック表示）
-      console.error("戦略生成に失敗しました:", err);
+      console.error('戦略生成に失敗しました:', err);
     }
   }
 
@@ -71,7 +71,7 @@ export async function PATCH(
 // Place 自体は消えない。
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   try {
@@ -80,9 +80,9 @@ export async function DELETE(
     // P2025 = 削除対象が見つからない
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2025"
+      err.code === 'P2025'
     ) {
-      return NextResponse.json({ error: "見つかりません" }, { status: 404 });
+      return NextResponse.json({ error: '見つかりません' }, { status: 404 });
     }
     throw err;
   }

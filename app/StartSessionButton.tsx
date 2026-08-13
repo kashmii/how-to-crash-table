@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
+import { useRouter } from 'next/navigation';
 
 // 「セッションを開始する」: 前回の座席・自分の席をクリアしてから遷移する。
 // これにより毎回まっさらな状態（自分の席選択から）で始まる。
@@ -9,12 +9,12 @@ export default function StartSessionButton() {
 
   function start() {
     try {
-      localStorage.removeItem("pst.currentSeats");
-      localStorage.removeItem("pst.heroSeat");
+      localStorage.removeItem('pst.currentSeats');
+      localStorage.removeItem('pst.heroSeat');
     } catch {
       // 失敗してもセッション画面側で空席として扱われる
     }
-    router.push("/session");
+    router.push('/session');
   }
 
   return (
