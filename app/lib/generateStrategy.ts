@@ -55,7 +55,7 @@ export async function generateExploitStrategy({
   ].join('\n');
 
   const response = await anthropic.messages.create({
-    model: 'claude-haiku-4-5',
+    model: 'claude-sonnet-5',
     max_tokens: 1024,
     system,
     messages: [{ role: 'user', content: userParts }],
@@ -73,9 +73,7 @@ export async function generateExploitStrategy({
   try {
     const parsed = JSON.parse(raw) as { points?: unknown };
     if (Array.isArray(parsed.points)) {
-      const points = parsed.points
-        .map((p) => String(p).trim())
-        .filter(Boolean);
+      const points = parsed.points.map((p) => String(p).trim()).filter(Boolean);
       if (points.length > 0) return points.join('\n');
     }
   } catch {

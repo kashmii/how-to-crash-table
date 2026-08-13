@@ -1,40 +1,40 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import type { Player, PlayerType } from "@/app/lib/types";
-import { colorFor } from "@/app/lib/typeStyle";
-import Modal from "@/app/components/Modal";
-import EmptySeatModal from "./EmptySeatModal";
-import OccupiedSeatModal from "./OccupiedSeatModal";
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Player, PlayerType } from '@/app/lib/types';
+import { colorFor } from '@/app/lib/typeStyle';
+import Modal from '@/app/components/Modal';
+import EmptySeatModal from './EmptySeatModal';
+import OccupiedSeatModal from './OccupiedSeatModal';
 
 const SEAT_COUNT = 9;
-const STORAGE_KEY = "pst.currentSeats";
-const HERO_KEY = "pst.heroSeat";
+const STORAGE_KEY = 'pst.currentSeats';
+const HERO_KEY = 'pst.heroSeat';
 
-// ディーラー位置（テーブル上部中央・固定。プレイヤーは座れない）
-const DEALER_POS = { top: "7%", left: "50%" };
+// ディーラー位置（テーブル下部中央・固定。プレイヤーは座れない）
+const DEALER_POS = { top: '86%', left: '50%' };
 
 // 座席位置（％）。横長スタジアム型テーブル。
-// ディーラー上部中央 → 両脇2人 / 左右の半円2人ずつ / 対面の直線に3人 ＝最大9人。
-// 慣例に従い、配列の先頭=シート1=ディーラーの左隣（上部右）から時計回りに
-// シート9=ディーラーの右隣（上部左）まで並べる。
+// ディーラー下部中央 → 両脇2人 / 左右の半円2人ずつ / 対面の直線に3人 ＝最大9人。
+// 慣例に従い、配列の先頭=シート1=ディーラーの左隣（下部左）から時計回りに
+// シート9=ディーラーの右隣（下部右）まで並べる。
 const SEAT_POS: { top: string; left: string }[] = [
-  { top: "13%", left: "66%" }, // 1: ディーラーの左隣（上部右）
-  { top: "35%", left: "91%" }, // 2: 右の半円・上
-  { top: "65%", left: "91%" }, // 3: 右の半円・下
-  { top: "88%", left: "68%" }, // 4: 対面（下）の直線・右
-  { top: "88%", left: "50%" }, // 5: 対面（下）の直線・中央
-  { top: "88%", left: "32%" }, // 6: 対面（下）の直線・左
-  { top: "65%", left: "9%" }, // 7: 左の半円・下
-  { top: "35%", left: "9%" }, // 8: 左の半円・上
-  { top: "13%", left: "34%" }, // 9: ディーラーの右隣（上部左）
+  { top: '87%', left: '34%' }, // 1: ディーラーの左隣（下部左）
+  { top: '65%', left: '9%' }, // 2: 左の半円・下
+  { top: '35%', left: '9%' }, // 3: 左の半円・上
+  { top: '12%', left: '32%' }, // 4: 対面（上）の直線・左
+  { top: '12%', left: '50%' }, // 5: 対面（上）の直線・中央
+  { top: '12%', left: '68%' }, // 6: 対面（上）の直線・右
+  { top: '35%', left: '91%' }, // 7: 右の半円・上
+  { top: '65%', left: '91%' }, // 8: 右の半円・下
+  { top: '87%', left: '66%' }, // 9: ディーラーの右隣（下部右）
 ];
 
 export default function SessionPage() {
   const router = useRouter();
   const [seats, setSeats] = useState<(string | null)[]>(
-    Array(SEAT_COUNT).fill(null)
+    Array(SEAT_COUNT).fill(null),
   );
   const [players, setPlayers] = useState<Record<string, Player>>({});
   const [types, setTypes] = useState<PlayerType[]>([]);
@@ -67,14 +67,14 @@ export default function SessionPage() {
       // 無視して未選択のまま
     }
 
-    fetch("/api/player-types")
+    fetch('/api/player-types')
       .then((r) => r.json())
       .then(setTypes)
       .catch(() => {});
 
     const ids = saved.filter((x): x is string => !!x);
     if (ids.length) {
-      fetch("/api/players")
+      fetch('/api/players')
         .then((r) => r.json())
         .then((all: Player[]) => {
           const map: Record<string, Player> = {};
@@ -124,7 +124,7 @@ export default function SessionPage() {
       }
       setActiveSeat(i);
     },
-    [heroSeat, seats, persist, persistHero]
+    [heroSeat, seats, persist, persistHero],
   );
 
   const seatPlayer = useCallback(
@@ -135,7 +135,7 @@ export default function SessionPage() {
       persist(next);
       setActiveSeat(null);
     },
-    [seats, persist]
+    [seats, persist],
   );
 
   const removeFromSeat = useCallback(
@@ -145,7 +145,7 @@ export default function SessionPage() {
       persist(next);
       setActiveSeat(null);
     },
-    [seats, persist]
+    [seats, persist],
   );
 
   const updatePlayer = useCallback((p: Player) => {
@@ -155,7 +155,7 @@ export default function SessionPage() {
   const resetTable = useCallback(() => {
     if (
       confirm(
-        "テーブルを全てクリアして自分の席選択からやり直しますか？（プレイヤーデータは残ります）"
+        'テーブルを全てクリアして自分の席選択からやり直しますか？（プレイヤーデータは残ります）',
       )
     ) {
       persist(Array(SEAT_COUNT).fill(null));
@@ -174,7 +174,7 @@ export default function SessionPage() {
       <header className="flex items-center justify-between">
         <button
           onClick={() => {
-            if (confirm("ホームに戻りますか？")) router.push("/");
+            if (confirm('ホームに戻りますか？')) router.push('/');
           }}
           className="text-emerald-300/70 text-sm active:opacity-60"
         >
@@ -235,11 +235,11 @@ export default function SessionPage() {
                 </span>
               ) : p ? (
                 <span
-                  className={`flex h-16 w-16 flex-col items-center justify-center rounded-full ring-2 ${colorFor(
-                    p.playerTypeId
-                  ).bg} ${colorFor(p.playerTypeId).ring} ${colorFor(
-                    p.playerTypeId
-                  ).text} font-semibold shadow`}
+                  className={`flex h-16 w-16 flex-col items-center justify-center rounded-full ring-2 ${
+                    colorFor(p.playerTypeId).bg
+                  } ${colorFor(p.playerTypeId).ring} ${
+                    colorFor(p.playerTypeId).text
+                  } font-semibold shadow`}
                 >
                   <span className="px-1 truncate max-w-[58px] text-center font-bold">
                     {p.nickname}
@@ -252,8 +252,8 @@ export default function SessionPage() {
                 <span
                   className={`flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed text-2xl ${
                     selecting
-                      ? "border-amber-300/70 text-amber-200/80"
-                      : "border-emerald-400/40 text-emerald-300/50"
+                      ? 'border-amber-300/70 text-amber-200/80'
+                      : 'border-emerald-400/40 text-emerald-300/50'
                   }`}
                 >
                   +
@@ -269,8 +269,8 @@ export default function SessionPage() {
 
       <p className="mt-8 text-center text-xs text-emerald-200/40">
         {heroSeat === null
-          ? "自分が座っている席をタップ"
-          : "空席をタップで対戦相手を登録・呼び出し / ★自分の席で席変更"}
+          ? '自分が座っている席をタップ'
+          : '空席をタップで対戦相手を登録・呼び出し / ★自分の席で席変更'}
       </p>
 
       {/* モーダル */}
