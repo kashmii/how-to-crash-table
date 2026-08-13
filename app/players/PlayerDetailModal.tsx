@@ -1,26 +1,36 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import type { Player, PlayerType } from "@/app/lib/types";
-import { colorFor } from "@/app/lib/typeStyle";
-import Modal from "@/app/components/Modal";
-import PlayerPlaceSection from "@/app/components/PlayerPlaceSection";
-import StrategyView from "@/app/components/StrategyView";
+import { useEffect, useState } from 'react';
+import type { Player, PlayerType } from '@/app/lib/types';
+import { colorFor } from '@/app/lib/typeStyle';
+import Modal from '@/app/components/Modal';
+import PlayerPlaceSection from '@/app/components/PlayerPlaceSection';
+import StrategyView from '@/app/components/StrategyView';
 
 type Props = {
   player: Player;
   onClose: () => void;
   onUpdate: (p: Player) => void;
+  onDelete: (id: string) => void;
 };
 
-export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) {
+export default function PlayerDetailModal({
+  player,
+  onClose,
+  onUpdate,
+  onDelete,
+}: Props) {
   const [types, setTypes] = useState<PlayerType[]>([]);
   const [memo, setMemo] = useState(player.memo);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  // 削除は同じモーダル内で確認ビューに切り替える（Modal の二重表示を避けるため）
+  const [view, setView] = useState<'detail' | 'confirm'>('detail');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
-    fetch("/api/player-types")
+    fetch('/api/player-types')
       .then((r) => r.json())
       .then(setTypes)
       .catch(() => {});
@@ -29,12 +39,76 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
   async function patch(data: { playerTypeId?: number; memo?: string }) {
     setSaving(true);
     const res = await fetch(`/api/players/${player.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
     setSaving(false);
     if (res.ok) onUpdate(await res.json());
+  }
+
+  async function remove() {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      const res = await fetch(`/api/players/${player.id}`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        setDeleteError(j.error ?? `削除に失敗しました (HTTP ${res.status})`);
+        return;
+      }
+      // モーダルを閉じるのは親（一覧側）の責務
+      onDelete(player.id);
+    } catch (e) {
+      setDeleteError(
+        '通信エラー: ' + (e instanceof Error ? e.message : String(e)),
+      );
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  if (view === 'confirm') {
+    return (
+      <Modal onClose={onClose} title="プレイヤーを削除">
+        <div className="space-y-3">
+          <div className="rounded-xl border border-rose-400/30 bg-rose-950/30 p-4">
+            <p className="text-sm font-bold text-rose-100">
+              「{player.nickname}」を削除します
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-rose-100/70">
+              メモとAI生成のエクスプロイト戦略も含めて完全に削除されます。この操作は元に戻せません。
+            </p>
+          </div>
+
+          {deleteError && (
+            <p className="rounded-lg border border-rose-400/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200">
+              {deleteError}
+            </p>
+          )}
+
+          <button
+            disabled={deleting}
+            onClick={remove}
+            className="w-full rounded-xl border border-rose-400/30 bg-rose-500 py-3 font-bold text-rose-950 active:scale-[0.98] disabled:opacity-50"
+          >
+            {deleting ? '削除中…' : '削除する'}
+          </button>
+          <button
+            disabled={deleting}
+            onClick={() => {
+              setView('detail');
+              setDeleteError('');
+            }}
+            className="w-full rounded-xl border border-emerald-400/20 bg-emerald-950/40 py-3 text-emerald-100 active:scale-[0.98] disabled:opacity-50"
+          >
+            キャンセル
+          </button>
+        </div>
+      </Modal>
+    );
   }
 
   return (
@@ -54,7 +128,7 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
                   className={`rounded-lg px-2 py-2.5 text-left text-xs ${
                     sel
                       ? `${tc.bg} ${tc.text} font-bold ring-2 ${tc.ring}`
-                      : "bg-emerald-950/50 text-emerald-100/80 border border-emerald-400/20"
+                      : 'bg-emerald-950/50 text-emerald-100/80 border border-emerald-400/20'
                   }`}
                 >
                   {t.name}
@@ -85,7 +159,9 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
               </span>
             ) : (
               <StrategyView
-                text={player.exploitStrategy || player.playerType.exploitStrategy}
+                text={
+                  player.exploitStrategy || player.playerType.exploitStrategy
+                }
               />
             )}
           </div>
@@ -133,8 +209,15 @@ export default function PlayerDetailModal({ player, onClose, onUpdate }: Props) 
 
         <PlayerPlaceSection player={player} onUpdate={onUpdate} />
 
+        <button
+          onClick={() => setView('confirm')}
+          className="w-full rounded-xl border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-sm font-semibold text-rose-200 active:scale-[0.98]"
+        >
+          このプレイヤーを削除
+        </button>
+
         <p className="text-center text-[11px] text-emerald-200/30">
-          最終更新: {new Date(player.updatedAt).toLocaleString("ja-JP")}
+          最終更新: {new Date(player.updatedAt).toLocaleString('ja-JP')}
         </p>
       </div>
     </Modal>

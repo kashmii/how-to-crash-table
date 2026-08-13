@@ -80,6 +80,18 @@ export default function SessionPage() {
           const map: Record<string, Player> = {};
           for (const p of all) map[p.id] = p;
           setPlayers(map);
+
+          // 一覧から削除済みのプレイヤーIDが座席に残っていたら空席に戻す
+          // （着席人数の表示ズレと、EmptySeatModal の除外リスト汚染を防ぐ）
+          const cleaned = saved.map((pid) => (pid && map[pid] ? pid : null));
+          if (cleaned.some((pid, i) => pid !== saved[i])) {
+            setSeats(cleaned);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+            } catch {
+              // 書き込めなくても画面上の配置は維持する
+            }
+          }
         })
         .catch(() => {});
     }

@@ -59,6 +59,12 @@ export default function PlayersPage() {
     setSelected(p);
   }
 
+  // 削除後は再フェッチせず、ローカルの一覧から取り除いてモーダルを閉じる
+  function onDeleted(id: string) {
+    setPlayers((prev) => prev.filter((x) => x.id !== id));
+    setSelected(null);
+  }
+
   return (
     <main className="flex flex-1 flex-col px-4 pt-3 pb-6">
       <header className="mb-3 flex items-center justify-between">
@@ -152,6 +158,7 @@ export default function PlayersPage() {
           player={selected}
           onClose={() => setSelected(null)}
           onUpdate={onUpdated}
+          onDelete={onDeleted}
         />
       )}
     </main>

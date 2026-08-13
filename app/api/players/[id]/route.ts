@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/app/lib/prisma";
 import { playerInclude, formatPlayer } from "@/app/lib/playerInclude";
 import { generateExploitStrategy } from "@/app/lib/generateStrategy";
@@ -63,4 +64,27 @@ export async function PATCH(
   }
 
   return NextResponse.json(formatPlayer(player));
+}
+
+// DELETE /api/players/[id]  — プレイヤーを完全削除
+// 紐づく PlayerPlace（場所の中間テーブル）は onDelete: Cascade で自動削除される。
+// Place 自体は消えない。
+export async function DELETE(
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  try {
+    await prisma.player.delete({ where: { id } });
+  } catch (err) {
+    // P2025 = 削除対象が見つからない
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return NextResponse.json({ error: "見つかりません" }, { status: 404 });
+    }
+    throw err;
+  }
+  return NextResponse.json({ ok: true });
 }
