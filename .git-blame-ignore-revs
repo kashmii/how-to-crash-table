@@ -1,0 +1,5 @@
+# 機械的な一括整形コミット（git blame から除外）
+# 有効化: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Prettier でプロジェクト全体を整形
+2e8bf9480a99bce195a10250cebe6aeab4e744c9
